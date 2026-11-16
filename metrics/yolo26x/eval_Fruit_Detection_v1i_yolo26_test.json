@@ -1,0 +1,61 @@
+{
+  "model_name": "yolo26x",
+  "dataset": "Fruit_Detection_v1i_yolo26",
+  "split": "test",
+  "task": "detect",
+  "images": 14,
+  "imgsz": 640,
+  "classes": [
+    "apple",
+    "banana",
+    "orange"
+  ],
+  "metrics": {
+    "precision": 0.54046,
+    "recall": 0.80952,
+    "f1": 0.64818,
+    "map50": 0.66652,
+    "map50_95": 0.3011,
+    "mask_precision": null,
+    "mask_recall": null,
+    "mask_map50": null,
+    "mask_map50_95": null
+  },
+  "per_class": {
+    "box": [
+      {
+        "class": "banana",
+        "precision": 0.98407,
+        "recall": 1.0,
+        "map50": 0.995,
+        "map50_95": 0.58533
+      },
+      {
+        "class": "apple",
+        "precision": 0.31924,
+        "recall": 0.71429,
+        "map50": 0.28536,
+        "map50_95": 0.09634
+      },
+      {
+        "class": "orange",
+        "precision": 0.31807,
+        "recall": 0.71429,
+        "map50": 0.71921,
+        "map50_95": 0.22164
+      }
+    ]
+  },
+  "speed": {
+    "inference_ms": 4846.52434,
+    "total_ms": 4859.95182,
+    "note": "milliseconds per image on the machine that ran the evaluation"
+  },
+  "model": {
+    "size_mb": 118.7,
+    "params_m": 58.99
+  },
+  "evaluated_at": "2026-11-15 16:39:14",
+  "plots_dir": "plots_Fruit_Detection_v1i_yolo26_test",
+  "scored_via_class_mapping": true
+}

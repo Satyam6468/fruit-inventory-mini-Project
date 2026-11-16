@@ -1,82 +1,44 @@
 """
-Minimal Fruit Inventory Backend
---------------------------------
-A simple FastAPI + sqlite3 backend to track fruit stock.
+Fruit Inventory Backend
+-----------------------
+FastAPI + sqlite3 backend that tracks fruit stock and records the detections
+sent by fruit_counter.py.
 
 Requirements:
-    pip install fastapi uvicorn
+    pip install -r requirements.txt
 
 Run:
-    uvicorn backend:app --reload
+    uvicorn backend:app
 """
 
-import sqlite3
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-DB_NAME = "inventory.db"
+import db
 
 app = FastAPI(title="Fruit Inventory API")
 
+# Run once when the app starts
+db.init_db()
 
-# ---------------------------------------------------------
-# Request body model (used for /intake and /dispatch)
-# ---------------------------------------------------------
 
 class StockRequest(BaseModel):
     fruit: str
     quantity: int
 
 
-# ---------------------------------------------------------
-# Database setup
-# ---------------------------------------------------------
-
-def get_connection():
-    # A fresh connection per call keeps things simple and thread-safe
-    conn = sqlite3.connect(DB_NAME)
-    conn.row_factory = sqlite3.Row
-    return conn
+class FruitRequest(BaseModel):
+    # lower-case letters, digits and underscores, e.g. "dragon_fruit"
+    fruit: str = Field(min_length=1, max_length=40, pattern=r"^[a-z0-9_]+$")
+    min_threshold: int = Field(default=15, ge=0)
 
 
-def init_db():
-    conn = get_connection()
-    cursor = conn.cursor()
+class DetectionRequest(BaseModel):
+    session_id: str
+    fruit: str
+    track_id: int
+    source: str = "unknown"
 
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS inventory (
-            fruit_name TEXT PRIMARY KEY,
-            count INTEGER,
-            min_threshold INTEGER
-        )
-    """)
-
-    # Pre-populate with starting fruits, but only if the table is empty
-    cursor.execute("SELECT COUNT(*) FROM inventory")
-    row_count = cursor.fetchone()[0]
-
-    if row_count == 0:
-        starting_fruits = [
-            ("apple", 50, 15),
-            ("banana", 50, 15),
-            ("orange", 50, 15),
-        ]
-        cursor.executemany(
-            "INSERT INTO inventory (fruit_name, count, min_threshold) VALUES (?, ?, ?)",
-            starting_fruits,
-        )
-
-    conn.commit()
-    conn.close()
-
-
-# Run once when the app starts
-init_db()
-
-
-# ---------------------------------------------------------
-# Helper function
-# ---------------------------------------------------------
 
 def get_fruit_row(cursor, fruit_name):
     cursor.execute("SELECT * FROM inventory WHERE fruit_name = ?", (fruit_name,))
@@ -87,13 +49,13 @@ def get_fruit_row(cursor, fruit_name):
 
 
 # ---------------------------------------------------------
-# Endpoints
+# Inventory endpoints
 # ---------------------------------------------------------
 
 @app.post("/intake")
 def intake(request: StockRequest):
     """Increase a fruit's count (e.g., new stock arriving)."""
-    conn = get_connection()
+    conn = db.get_connection()
     cursor = conn.cursor()
 
     get_fruit_row(cursor, request.fruit)  # will raise 404 if fruit doesn't exist
@@ -117,7 +79,7 @@ def intake(request: StockRequest):
 @app.post("/dispatch")
 def dispatch(request: StockRequest):
     """Decrease a fruit's count (e.g., a sale)."""
-    conn = get_connection()
+    conn = db.get_connection()
     cursor = conn.cursor()
 
     row = get_fruit_row(cursor, request.fruit)  # will raise 404 if fruit doesn't exist
@@ -145,31 +107,34 @@ def dispatch(request: StockRequest):
     }
 
 
+@app.post("/fruit")
+def add_fruit(request: FruitRequest):
+    """Make sure a fruit exists in the inventory (count 0). Safe to call repeatedly."""
+    created = db.ensure_fruit(request.fruit, request.min_threshold)
+    return {"fruit": request.fruit, "created": created}
+
+
 @app.get("/stock")
 def get_stock():
     """Return current stock levels and any low-stock alerts."""
-    conn = get_connection()
-    cursor = conn.cursor()
+    return db.get_stock()
 
-    cursor.execute("SELECT * FROM inventory")
-    rows = cursor.fetchall()
-    conn.close()
 
-    stock_list = []
-    low_stock_alerts = []
+# ---------------------------------------------------------
+# Detections from fruit_counter.py
+# ---------------------------------------------------------
 
-    for row in rows:
-        fruit_info = {
-            "fruit": row["fruit_name"],
-            "count": row["count"],
-            "min_threshold": row["min_threshold"],
-        }
-        stock_list.append(fruit_info)
+@app.post("/detection")
+def detection(request: DetectionRequest):
+    """Record one counted fruit: adds 1 to the stock and logs the detection."""
+    try:
+        db.record_detection(request.session_id, request.fruit, request.track_id, request.source)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return {"message": f"Counted 1 {request.fruit}", "fruit": request.fruit}
 
-        if row["count"] < row["min_threshold"]:
-            low_stock_alerts.append(f"Low stock: {row['fruit_name']} ({row['count']} left)")
 
-    return {
-        "stock": stock_list,
-        "low_stock_alerts": low_stock_alerts,
-    }
+@app.get("/session/counts")
+def session_counts(session_id: str | None = None):
+    """Per-fruit counts for one counting session, read from the database."""
+    return {"session_id": session_id, "counts": db.get_session_counts(session_id)}

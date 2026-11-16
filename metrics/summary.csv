@@ -1,0 +1,6 @@
+model,type,task,dataset,split,images,precision,recall,f1,map50,map50_95,mask_map50,mask_map50_95,inference_ms,total_ms,size_mb,params_m,imgsz,evaluated_at
+yolo26l,pretrained,detect,Fruit_Detection_v1i_yolo26,test,14,0.63858,0.69617,0.66613,0.6883,0.31553,,,3003.87353,3010.2248,53.2,26.3,640,2026-11-15 16:37:55
+yolo26m,pretrained,detect,Fruit_Detection_v1i_yolo26,test,14,0.69251,0.57884,0.63059,0.73072,0.34157,,,865.07177,874.30224,44.3,21.9,640,2026-11-15 16:37:01
+yolo26n,pretrained,detect,Fruit_Detection_v1i_yolo26,test,14,0.6046,0.69524,0.64676,0.61935,0.31585,,,194.15077,203.50584,5.5,2.57,640,2026-11-15 16:36:20
+yolo26s,pretrained,detect,Fruit_Detection_v1i_yolo26,test,14,0.54075,0.79048,0.64219,0.65121,0.30006,,,466.48782,472.23311,20.4,10.01,640,2026-11-15 16:36:38
+yolo26x,pretrained,detect,Fruit_Detection_v1i_yolo26,test,14,0.54046,0.80952,0.64818,0.66652,0.3011,,,4846.52434,4859.95182,118.7,58.99,640,2026-11-15 16:39:14

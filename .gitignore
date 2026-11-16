@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+runs/
+uploads/
+counter.log
+datasets/*
+!datasets/README.md
+models/*.pt

@@ -1,0 +1,9 @@
+opencv-python
+ultralytics>=8.4.0
+requests
+fastapi
+uvicorn
+streamlit>=1.37
+pydantic
+pyyaml
+pandas
