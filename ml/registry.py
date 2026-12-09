@@ -50,11 +50,6 @@ _SIZES = [
 
 PRETRAINED: dict[str, dict] = {}
 for _size, _profile, _box, _mask in _SIZES:
-    PRETRAINED[f"yolo26{_size}-seg"] = {
-        "title": f"YOLO26{_size}-seg", "file": f"yolo26{_size}-seg.pt", "task": "segment",
-        "box_map": _box, "mask_map": _mask, "profile": _profile,
-    }
-for _size, _profile, _box, _mask in _SIZES:
     PRETRAINED[f"yolo26{_size}"] = {
         "title": f"YOLO26{_size}", "file": f"yolo26{_size}.pt", "task": "detect",
         "box_map": None, "mask_map": None, "profile": _profile,

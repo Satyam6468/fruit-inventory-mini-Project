@@ -3,7 +3,7 @@ ultralytics>=8.4.0
 requests
 fastapi
 uvicorn
-streamlit>=1.37
+python-multipart
 pydantic
 pyyaml
 pandas

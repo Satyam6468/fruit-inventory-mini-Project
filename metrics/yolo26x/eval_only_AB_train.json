@@ -1,0 +1,61 @@
+{
+  "model_name": "yolo26x",
+  "dataset": "only_AB",
+  "split": "train",
+  "task": "detect",
+  "images": 113,
+  "imgsz": 640,
+  "classes": [
+    "apple",
+    "banana",
+    "orange"
+  ],
+  "metrics": {
+    "precision": 0.65101,
+    "recall": 0.68051,
+    "f1": 0.66543,
+    "map50": 0.70042,
+    "map50_95": 0.28911,
+    "mask_precision": null,
+    "mask_recall": null,
+    "mask_map50": null,
+    "mask_map50_95": null
+  },
+  "per_class": {
+    "box": [
+      {
+        "class": "banana",
+        "precision": 0.81149,
+        "recall": 0.77083,
+        "map50": 0.78783,
+        "map50_95": 0.33992
+      },
+      {
+        "class": "apple",
+        "precision": 0.68669,
+        "recall": 0.76048,
+        "map50": 0.76801,
+        "map50_95": 0.33024
+      },
+      {
+        "class": "orange",
+        "precision": 0.45483,
+        "recall": 0.5102,
+        "map50": 0.54543,
+        "map50_95": 0.19716
+      }
+    ]
+  },
+  "speed": {
+    "inference_ms": 1263.23695,
+    "total_ms": 1266.48857,
+    "note": "milliseconds per image on the machine that ran the evaluation"
+  },
+  "model": {
+    "size_mb": 118.7,
+    "params_m": 55.73
+  },
+  "evaluated_at": "2026-11-19 13:45:12",
+  "plots_dir": "plots_only_AB_train",
+  "scored_via_class_mapping": true
+}

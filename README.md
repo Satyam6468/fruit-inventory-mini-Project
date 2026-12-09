@@ -4,13 +4,10 @@
 
 ```
 fruit-inventory-project/
-├── app.py                 dashboard entry point:  streamlit run app.py
-├── views/                 dashboard pages
-│   ├── counter.py         open the counter, live stock, dispatch
-│   ├── models.py          Models & Metrics: compare every model, plots, per-class numbers
-│   ├── fine_tune.py       upload a dataset zip, fine-tune a model
-│   └── evaluate.py        score models on a dataset
+├── frontend/              React (Vite) dashboard
+│   └── src/pages/         Counter, Models & Metrics, Fine-tune, Evaluate
 ├── backend.py, db.py      FastAPI + SQLite inventory   (uvicorn backend:app)
+├── api.py                 REST endpoints used by the React pages (counter, models, datasets, jobs)
 ├── fruit_counter.py       YOLO + ByteTrack counter (reads class names from the model)
 ├── ml/                    registry, datasets, train, evaluate (also usable from the command line)
 ├── models/                ALL models: pretrained + every model you fine-tune (saved here automatically)
@@ -23,9 +20,22 @@ fruit-inventory-project/
 
 ```bash
 pip install -r requirements.txt
-uvicorn backend:app            # terminal 1
-streamlit run app.py           # terminal 2
+uvicorn backend:app            # terminal 1  (API on http://127.0.0.1:8000)
+
+cd frontend
+npm install                    # first time only
+npm run dev                    # terminal 2  (dashboard on http://localhost:5173)
 ```
+
+## Download the pretrained models
+
+```bash
+python -m ml.download_models                  # all 10 (segmentation + detection, sizes n/s/m/l/x), roughly 1 GB
+python -m ml.download_models --task seg       # only the segmentation models
+python -m ml.download_models --sizes n s      # only small sizes
+python -m ml.download_models --list           # what is already in models/
+```
+Files already in `models/` are skipped, so it is safe to re-run after an interrupted download.
 
 ## Workflow
 
@@ -53,5 +63,7 @@ python fruit_counter.py --source webcam --model mango_s
   scored on custom fruit classes; fine-tune them first.
 - mAP is measured per image. For inventory, also check count error on real conveyor videos.
 - Training needs `ultralytics` and ideally an NVIDIA GPU, on the machine running the dashboard.
-- Large zips: the upload limit is raised to 2 GB in `.streamlit/config.toml`.
+- Dataset zips are streamed to disk by the backend, so large uploads work; there is no fixed size limit.
+- The backend allows requests from `http://localhost:5173` (CORS in `backend.py`). If you serve the frontend elsewhere, add that origin there.
+- The API address is set in `frontend/src/api.js` (`BASE_URL`).
 - `fineTuning.ipynb` (empty) was removed; `fine_tune_fruit_models.ipynb` has a new last section that saves its models into `models/`.

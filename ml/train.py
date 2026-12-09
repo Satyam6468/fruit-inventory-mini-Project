@@ -8,7 +8,7 @@ When training finishes this script, on its own:
      (on 'val', and on 'test' too if the dataset has one) and refreshes metrics/summary.csv
 
 Command line (the dashboard runs exactly this):
-    python -m ml.train --data datasets/mango_guava/data.yaml --base yolo26s-seg.pt --epochs 50 --name mango_guava_s
+    python -m ml.train --data datasets/mango_guava/data.yaml --base yolo26s.pt --epochs 50 --name mango_guava_s
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ def finalize_run(best_path, run_dir, name, data_yaml, base, task, params: dict,
     return result
 
 
-def fine_tune(data_yaml, base="yolo26s-seg.pt", name=None, epochs=50, imgsz=640, batch=8,
+def fine_tune(data_yaml, base="yolo26s.pt", name=None, epochs=50, imgsz=640, batch=8,
               patience=20, workers=2, device=None, freeze=None, seed=42) -> dict:
     from ultralytics import YOLO
 
@@ -137,7 +137,7 @@ def fine_tune(data_yaml, base="yolo26s-seg.pt", name=None, epochs=50, imgsz=640,
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Fine-tune a YOLO model; saves into models/ and metrics/.")
     ap.add_argument("--data", required=True, help="path to the dataset's data.yaml")
-    ap.add_argument("--base", default="yolo26s-seg.pt", help="pretrained file or a model name from models/")
+    ap.add_argument("--base", default="yolo26s.pt", help="pretrained file or a model name from models/")
     ap.add_argument("--name", default=None, help="name for the new model (default: <dataset>_<base>)")
     ap.add_argument("--epochs", type=int, default=50)
     ap.add_argument("--imgsz", type=int, default=640)

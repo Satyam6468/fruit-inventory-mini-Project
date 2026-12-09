@@ -1,3 +1,0 @@
-[server]
-# dataset zips can be large; the default limit is 200 MB
-maxUploadSize = 2048

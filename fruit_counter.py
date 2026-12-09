@@ -37,9 +37,9 @@ def parse_args():
     p.add_argument("--path", help="video file (when --source video)")
     p.add_argument("--line-pct", type=int, default=60,
                    help="counting line position, %% of frame height from the top")
-    p.add_argument("--model", default="yolo26s-seg.pt",
+    p.add_argument("--model", default="yolo26s.pt",
                    help="a model name from models/ (e.g. mango_guava_s), a path to a .pt file, "
-                        "or a pretrained file name such as yolo26s-seg.pt (default)")
+                        "or a pretrained file name such as yolo26s.pt (default)")
     p.add_argument("--api", default="http://127.0.0.1:8000", help="backend base URL")
     p.add_argument("--session-id", default=uuid.uuid4().hex[:12])
     p.add_argument("--delete-when-done", action="store_true",
